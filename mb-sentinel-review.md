@@ -1,7 +1,7 @@
 ---
 title: "mb-sentinel-review"
 doc-id: "mb-5187edc1"
-updated: "2026-11-12"
+updated: "2026-12-26"
 ---
 
 # mb-sentinel-review
@@ -60,6 +60,8 @@ run as a background process.
 | 39 | — (findings enter as ordinary governed findings) |
 | 45 | Medium |
 | 46 | — (lessons enter GBrain) |
+| 48 | High |
+| 49 | High |
 
 Any step number not in this table: CLEAR, immediately, no further action.
 This list must equal the `triage_findings.source_step` CHECK constraint in the
@@ -101,7 +103,7 @@ step-to-question mapping already established:
   `principles/sec-least-privilege.md`. Question: where are the trust
   boundaries, and is each one governed and assigned?
 - Step 16 → any specific `threat-models/` document matching the entities
-  named in `CONTEXT.md`, plus
+  named in `GLOSSARY.md`, plus
   `requirements/sec-requirements-data-table-creation.md`, since Step 17
   builds the tables from this vocabulary.
 - Step 17 → `requirements/sec-requirements-data-table-creation.md`, plus
@@ -123,6 +125,16 @@ step-to-question mapping already established:
 - Step 38 → `testing/sec-testing-coverage-minimum.md`, plus the specific
   `threat-models/` document(s)' own Verification Requirements.
 - Step 45 → `requirements/sec-requirements-release-readiness.md`.
+- Step 48 → `infrastructure/sec-dependency-skill-supply-chain.md` and
+  `secrets/sec-ai-agent-secret-visibility.md`. Question: is everything the
+  release image is built from pinned and checked, and does no key or client
+  setting enter it or its repository?
+- Step 49 → `cloud/sec-client-provisioning-security.md`,
+  `cloud/sec-management-service-authentication.md`,
+  `infrastructure/sec-database-access-control.md` and
+  `secrets/sec-master-encryption-key-protection.md`. Question: can anything
+  other than Mgmt's own work create or reach a client instance, its
+  database or its keys?
 
 If no existing document clearly matches, this is itself an ESCALATE —
 do not proceed as if CLEAR because nothing matched.
@@ -194,8 +206,17 @@ INSERT INTO triage_findings (
 - `recommended_control`: drawn directly from the matched document's own
   Approved Pattern, not invented independently of it.
 
-STOP after writing the row. Do not proceed, do not implement, do not
-mark it resolved. Present the finding to the developer in plain words, one line per
+After writing the row, never implement a fix and never mark the finding
+resolved. Whether the run stops depends on the step:
+
+- **Steps 35 to 38A:** the run does not stop. The finding is recorded
+  with its label, corrected in Step 35 or carried to Step 39, and shown
+  on the gate block, as "The Ticket Run" in
+  [[[pdlf:pdlf-library/specifications-local/spec-execution-discipline|Spec: Execution Discipline]]](C:/pdlf/pdlf-library/specifications-local/spec-execution-discipline.md)
+  sets out.
+- **Every other step:** STOP. Do not proceed.
+
+Present the finding to the developer in plain words, one line per
 item: step, matched document, what was found, severity, confidence,
 recommended control, and the decision needed.
 
@@ -216,7 +237,8 @@ own log location, matching the convention already used by
   `triage_findings`, `triage_label = 'clear'`, `resolved_at` set
   immediately.
 - **FLAG** / **ESCALATE** — a real row written to `triage_findings`,
-  reported to the developer, stopped for their decision.
+  reported to the developer. In Steps 35 to 38A the ticket run goes on;
+  in every other step the run stops for the developer's decision.
 - **BLOCKED** — could not determine which document applies and Step 2's
   own "no match" ESCALATE path was not sufficient to proceed (e.g. the
   database itself is unreachable) — state exactly what stopped the run.
