@@ -2,6 +2,8 @@
 title: "mb-sentinel-review"
 doc-id: "mb-5187edc1"
 updated: "2026-12-26"
+type: system
+aliases: ["mb-5187edc1"]
 ---
 
 # mb-sentinel-review
