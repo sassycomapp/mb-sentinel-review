@@ -1,7 +1,7 @@
 ---
 title: "mb-sentinel-review"
 doc-id: "mb-5187edc1"
-updated: "2026-12-26"
+updated: "2027-01-01"
 type: system
 aliases: ["mb-5187edc1"]
 ---
@@ -55,11 +55,7 @@ run as a background process.
 | 19 | Medium |
 | 21 | Medium |
 | 34 | Very High |
-| 35 | High |
-| 36 | (existing PDLF triage source step) |
-| 37 | Very High |
-| 38 | High |
-| 39 | — (findings enter as ordinary governed findings) |
+| 35 | Very High |
 | 45 | Medium |
 | 46 | — (lessons enter GBrain) |
 | 48 | High |
@@ -120,12 +116,9 @@ step-to-question mapping already established:
   reviewed plan, with nothing added that is ungoverned?
 - Step 34 → `requirements/sec-requirements-architecture-review.md`.
 - Step 35 → `requirements/sec-requirements-server-function.md`, plus any
-  specific `threat-models/` document matching the feature.
-- Step 37 → the same document(s) identified at the step that introduced
-  the code being reviewed — code review re-checks against the same
-  standard, it does not invent a new one.
-- Step 38 → `testing/sec-testing-coverage-minimum.md`, plus the specific
-  `threat-models/` document(s)' own Verification Requirements.
+  specific `threat-models/` document matching the feature with its own
+  Verification Requirements, and `testing/sec-testing-coverage-minimum.md`.
+  It reviews the whole change of the ticket.
 - Step 45 → `requirements/sec-requirements-release-readiness.md`.
 - Step 48 → `infrastructure/sec-dependency-skill-supply-chain.md` and
   `secrets/sec-ai-agent-secret-visibility.md`. Question: is everything the
@@ -211,9 +204,8 @@ INSERT INTO triage_findings (
 After writing the row, never implement a fix and never mark the finding
 resolved. Whether the run stops depends on the step:
 
-- **Steps 35 to 38A:** the run does not stop. The finding is recorded
-  with its label, corrected in Step 35 or carried to Step 39, and shown
-  on the gate block, as "The Ticket Run" in
+- **Step 35:** the run does not stop. The finding is recorded with its
+  label, corrected inside the step, and shown on the gate block, as "The Ticket Run" in
   [[[pdlf:pdlf-library/specifications-local/spec-execution-discipline|Spec: Execution Discipline]]](C:/pdlf/pdlf-library/specifications-local/spec-execution-discipline.md)
   sets out.
 - **Every other step:** STOP. Do not proceed.
@@ -239,7 +231,7 @@ own log location, matching the convention already used by
   `triage_findings`, `triage_label = 'clear'`, `resolved_at` set
   immediately.
 - **FLAG** / **ESCALATE** — a real row written to `triage_findings`,
-  reported to the developer. In Steps 35 to 38A the ticket run goes on;
+  reported to the developer. In Step 35 the ticket run goes on;
   in every other step the run stops for the developer's decision.
 - **BLOCKED** — could not determine which document applies and Step 2's
   own "no match" ESCALATE path was not sufficient to proceed (e.g. the
